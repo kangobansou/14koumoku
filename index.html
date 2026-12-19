@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ヘンダーソン 14項目 アセスメント支援ツール</title>
+<style>
+/* AI Settings Panel */
+.ai-settings-bar {
+  background: #0d2218;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.ai-settings-bar label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  white-space: nowrap;
+}
+.ai-select {
+  padding: 6px 12px;
+  background: #1a4030;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 8px;
+  color: #fff;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  appearance: auto;
+}
+.ai-select option {
+  background: #1a3a2e;
+  color: #fff;
+}
+.ai-select:focus { outline: none; border-color: rgba(255,255,255,0.5); }
+.ai-key-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+.ai-key-input {
+  flex: 1;
+  padding: 6px 10px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  color: #fff;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+}
+.ai-key-input::placeholder { color: rgba(255,255,255,0.3); }
+.ai-key-input:focus { outline: none; border-color: rgba(255,255,255,0.5); }
+.ai-key-toggle {
+  padding: 5px 10px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  color: rgba(255,255,255,0.6);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ai-key-toggle:hover { background: rgba(255,255,255,0.15); }
+.ai-status {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  white-space: nowrap;
+}
+.ai-status.ok { color: #52b89a; }
+.ai-status.error { color: #f08070; }
+.ai-test-btn {
+  padding: 6px 14px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 8px;
+  color: #fff;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.ai-test-btn:hover { background: rgba(255,255,255,0.22); }
+.ai-test-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f3ef;
+  --surface: #ffffff;
+  --surface2: #f9f8f5;
+  --border: #e2ddd6;
+  --border2: #cec9bf;
+  --text: #1c1a17;
+  --text2: #5a5650;
+  --text3: #9a948c;
+  --teal: #0d7a5f;
+  --teal-light: #e6f5f0;
+  --teal-mid: #52b89a;
+  --amber: #b5640a;
+  --amber-light: #fef3e2;
+  --red: #b53020;
+  --red-light: #fdecea;
+  --green: #1a6b3a;
+  --green-light: #e8f5ee;
+  --gray-light: #f0ede8;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+}
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+
+/* ── Results section label ── */
+.results-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+/* ── Compact OK items list ── */
+.ok-items-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.ok-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  flex-wrap: wrap;
+}
+.ok-item:last-child { border-bottom: none; }
+.ok-item.status-fulfilled { border-left-color: #2a9a5c; }
+.ok-item.status-unknown   { border-left-color: #cec9bf; }
+.ok-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--gray-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  color: var(--text3);
+  flex-shrink: 0;
+}
+.ok-item.status-fulfilled .ok-num { background: var(--green-light); color: var(--green); }
+.ok-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  flex: 1;
+  min-width: 120px;
+}
+.ok-status-label { flex-shrink: 0; font-size: 11px; }
+.ok-summary {
+  font-size: 12px;
+  color: var(--text3);
+  flex: 2;
+  min-width: 160px;
+}
+
+/* ── Header ── */
+.app-header {
+  background: var(--navy, #1e2d3d);
+  background: linear-gradient(135deg, #1a3a2e 0%, #0d2218 100%);
+  color: #fff;
+  padding: 28px 32px 24px;
+  border-bottom: 3px solid var(--teal);
+}
+.app-header h1 {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.app-header p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.65);
+  font-weight: 300;
+}
+
+/* ── Layout ── */
+.container { max-width: 960px; margin: 0 auto; padding: 28px 20px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ── Section card ── */
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.section-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--teal);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title .icon {
+  width: 22px; height: 22px;
+  background: var(--teal-light);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  color: var(--teal);
+  flex-shrink: 0;
+}
+
+/* ── Form elements ── */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 5px;
+  letter-spacing: 0.02em;
+}
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--teal-mid);
+  box-shadow: 0 0 0 3px rgba(13,122,95,0.10);
+}
+.form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+.form-select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239a948c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .input-row { grid-template-columns: 1fr; } }
+
+/* ── Analyze button ── */
+.btn-analyze {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #0d7a5f, #0a5c47);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: opacity 0.2s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.btn-analyze:hover { opacity: 0.92; }
+.btn-analyze:active { transform: scale(0.99); }
+.btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-icon { font-size: 18px; }
+
+/* ── Loading ── */
+.loading {
+  display: none;
+  text-align: center;
+  padding: 40px;
+  color: var(--text3);
+}
+.loading.active { display: block; }
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Results ── */
+.results { display: none; }
+.results.active { display: block; }
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.results-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+.summary-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.badge {
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.badge-fulfilled { background: var(--green-light); color: var(--green); }
+.badge-partial { background: var(--amber-light); color: var(--amber); }
+.badge-unfulfilled { background: var(--red-light); color: var(--red); }
+.badge-unknown { background: var(--gray-light); color: var(--text3); }
+
+/* ── Item cards ── */
+.items-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+}
+.item-card:hover { box-shadow: var(--shadow-lg); }
+
+.item-header {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.item-number {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.status-fulfilled .item-number { background: var(--green-light); color: var(--green); }
+.status-partial .item-number { background: var(--amber-light); color: var(--amber); }
+.status-unfulfilled .item-number { background: var(--red-light); color: var(--red); }
+.status-unknown .item-number { background: var(--gray-light); color: var(--text3); }
+
+.item-title-wrap { flex: 1; }
+.item-need-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+}
+.status-label {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.status-fulfilled .status-label { background: var(--green-light); color: var(--green); }
+.status-partial .status-label { background: var(--amber-light); color: var(--amber); }
+.status-unfulfilled .status-label { background: var(--red-light); color: var(--red); }
+.status-unknown .status-label { background: var(--gray-light); color: var(--text3); }
+
+.item-chevron {
+  color: var(--text3);
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+.item-card.open .item-chevron { transform: rotate(180deg); }
+
+/* Left border accent */
+.status-fulfilled { border-left: 4px solid #2a9a5c; }
+.status-partial { border-left: 4px solid #c97a1a; }
+.status-unfulfilled { border-left: 4px solid #c03a2a; }
+.status-unknown { border-left: 4px solid #cec9bf; }
+
+.item-body {
+  display: none;
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--border);
+}
+.item-card.open .item-body { display: block; }
+
+.analysis-section { margin-top: 14px; }
+.analysis-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter---spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.analysis-text {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.8;
+}
+.evidence-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chip {
+  padding: 3px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 11px;
+  color: var(--text2);
+}
+
+/* ── Alert info box ── */
+.alert-box {
+  background: var(--amber-light);
+  border: 1px solid #f0c070;
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #7a4a08;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+/* ── Footer ── */
+.app-footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--text3);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+}
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab-btn {
+  padding: 10px 20px;
+  border: none;
+  background: none;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── シリーズ共通デザイン（4ツール統一） ── */
+:root {
+  --series-primary: #0d7a5f;
+  --series-primary-dark: #0a5c47;
+  --series-accent: #0d7a5f;
+  --series-bg: #f4f7f5;
+  --series-card: #ffffff;
+  --series-text: #22302a;
+  --series-muted: #6b7a72;
+  --series-border: #d9e4dd;
+  --series-radius: 12px;
+}
+body {
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif !important;
+  background: var(--series-bg) !important;
+  color: var(--series-text);
+}
+button, input, select, textarea { font-family: inherit !important; }
+button { border-radius: 8px; }
+input, select, textarea { border: 1px solid var(--series-border); border-radius: 8px; }
+.card, .container { border-radius: var(--series-radius); }
+h1, h2, h3 { color: var(--series-primary-dark); }
+.series-header {
+  position: sticky; top: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  background: var(--series-card);
+  border-bottom: 3px solid var(--series-accent);
+  box-shadow: 0 1px 4px rgba(34,48,42,.08);
+  padding: 8px 14px;
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+}
+.series-brand { font-weight: 700; color: var(--series-primary-dark); font-size: 1rem; white-space: nowrap; text-decoration: none; }
+.series-brand:hover { text-decoration: underline; }
+.series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.series-nav-link {
+  text-decoration: none; color: var(--series-primary-dark);
+  border: 1px solid var(--series-border); border-radius: 999px;
+  padding: 4px 12px; font-size: .85rem; font-weight: 500; background: #fff;
+}
+.series-nav-link:hover { border-color: var(--series-accent); }
+.series-nav-link.active { background: var(--series-accent); border-color: var(--series-accent); color: #fff; font-weight: 700; }
+</style>
+
+<style>
+/* iPhone表示修正: 横はみ出し・APIキー欄の重なり防止 */
+html,body{max-width:100%;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+input,select,textarea{max-width:100%;min-width:0}
+h1{overflow-wrap:anywhere}
+.series-header{flex-wrap:wrap}
+.series-brand{white-space:normal}
+.ai-settings-bar{padding-left:16px;padding-right:16px}
+.ai-key-wrap{flex:1 1 100%;min-width:0;flex-wrap:wrap}
+.ai-key-input{flex:1 1 160px;min-width:0;width:auto}
+.ai-key-toggle,.ai-test-btn{flex-shrink:0}
+.app-header{padding-left:16px;padding-right:16px}
+.api-box{flex-wrap:wrap;max-width:100%}
+.api-box input{flex:1 1 160px;min-width:0;width:auto}
+.api-box button{flex-shrink:0}
+.api-key-group input{width:100%;padding-right:44px}
+#api-key{width:100%}
+#apiKeyInput{max-width:100%}
+@media (max-width:480px){
+  .ai-settings-bar{gap:8px}
+  .ai-select{max-width:100%;white-space:normal}
+  .app-header h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header class="series-header"><a class="series-brand" href="https://kangobansou.github.io/">🩺 看護実習サポート</a><nav class="series-nav"><a class="series-nav-link active" href="https://kangobansou.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://kangobansou.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link" href="https://kangobansou.github.io/kanrenzu/">関連図</a><a class="series-nav-link" href="https://kangobansou.github.io/matome/">まとめ</a><a class="series-nav-link" href="https://kangobansou.github.io/Shinzo/Shinzo.html">心電図</a><a class="series-nav-link" href="https://kangobansou.github.io/">🏠 ハブ</a></nav></header>
+
+
+<header class="app-header">
+  <h1>ヘンダーソン 14項目 アセスメント支援ツール</h1>
+  <p>患者情報を入力するだけで、基本的欲求の充足状況をAIが分析します</p>
+</header>
+
+<!-- AI Settings Bar -->
+<div class="ai-settings-bar">
+  <label>使用するAI</label>
+  <span class="ai-select">Gemini 3.5 Flash-Lite (Google・無料枠)</span>
+  <div class="ai-key-wrap">
+    <label>APIキー</label>
+    <input class="ai-key-input" id="apiKeyInput" type="password" placeholder="APIキー（Google AI Studio）" oninput="onKeyInput()">
+    <button class="ai-key-toggle" onclick="toggleKeyVisibility()">表示</button>
+  </div>
+  <button class="ai-test-btn" id="testBtn" onclick="testConnection()">接続テスト</button>
+  <span class="ai-status" id="aiStatus">キー未設定</span>
+</div>
+
+<div class="container">
+
+  <!-- Input form -->
+  <div id="inputSection">
+    <div role="alert" style="margin:12px 0;padding:10px 14px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.6;">⚠️ 患者さんを特定できる情報（氏名・ID等）は入力しないでください。入力内容はAI分析のためGoogle（Gemini）へ送信されます。<br>OK例：「70代男性、肺炎で入院中、退院調整中」／NG例：氏名・生年月日・病院名・病棟名・入院日、珍しい疾患＋職種＋家族構成など、組み合わせで特定できる情報。<br>使用前に学校・実習先の生成AI利用規定を確認してください。許可されていない場合はAI機能を使わず、入力・整理機能のみ使ってください。</div>
+    <div id="autosaveNotice" role="status" style="display:none;margin:12px 0;padding:10px 14px;background:#e6f5f0;border:1px solid #52b89a;border-radius:8px;color:#0a5c47;font-size:13px;line-height:1.6;"></div>
+    <div class="section-card">
+      <div class="section-title">
+        <span class="icon">①</span>基本情報
+      </div>
+      <div class="input-row">
+        <div class="form-group">
+          <label class="form-label">年齢・性別</label>
+          <input class="form-input" id="age_sex" placeholder="例：72歳 女性" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">診断名・主疾患</label>
+          <input class="form-input" id="diagnosis" placeholder="例：2型糖尿病、右大腿骨頸部骨折" type="text">
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="form-group">
+          <label class="form-label">入院目的・治療内容</label>
+          <input class="form-input" id="treatment" placeholder="例：血糖コントロール、手術後リハビリ" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">入院日数・術後日数など</label>
+          <input class="form-input" id="hospital_days" placeholder="例：術後3日目" type="text">
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">
+        <span class="icon">②</span>入院前の生活状況
+      </div>
+      <div class="form-group">
+        <label class="form-label">ADL・日常生活の自立度</label>
+        <textarea class="form-textarea" id="pre_adl" placeholder="例：独居、買い物・炊事は自立。階段は手すりを使用。杖なし歩行可能。"></textarea>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">食事・栄養・水分</label>
+          <textarea class="form-textarea" id="pre_nutrition" style="min-height:70px" placeholder="例：3食摂取、食欲良好。間食多い。水分は1日約1L。BMI 27。"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">排泄状況</label>
+          <textarea class="form-textarea" id="pre_elimination" style="min-height:70px" placeholder="例：便秘傾向（3日に1回）、排尿自立、夜間1回トイレ。"></textarea>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">睡眠・休息</label>
+          <textarea class="form-textarea" id="pre_sleep" style="min-height:70px" placeholder="例：7〜8時間。入眠困難はなし。疲れやすさを感じることがある。"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">仕事・役割・趣味</label>
+          <textarea class="form-textarea" id="pre_role" style="min-height:70px" placeholder="例：主婦。家事全般担当。趣味は園芸。地域の老人会に参加。"></textarea>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">既往歴・服薬・その他特記事項</label>
+        <textarea class="form-textarea" id="pre_other" placeholder="例：高血圧（降圧剤内服中）、白内障術後。喫煙なし。飲酒なし。"></textarea>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">
+        <span class="icon">③</span>入院後の状態
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">バイタルサイン・検査データ</label>
+          <textarea class="form-textarea" id="vitals" placeholder="例：体温37.2℃、SpO2 95%（room air）、BP 148/90、HbA1c 8.4%、Hb 10.2g/dL"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">呼吸・循環状態</label>
+          <textarea class="form-textarea" id="resp_circ" placeholder="例：呼吸数18回/分、咳嗽・痰なし、労作時に軽度息切れあり。"></textarea>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">食事・栄養（入院後）</label>
+          <textarea class="form-textarea" id="post_nutrition" placeholder="例：術後流動食から粥食へ。摂取量6割程度。食欲低下。嚥下問題なし。"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">排泄（入院後）</label>
+          <textarea class="form-textarea" id="post_elimination" placeholder="例：尿道カテーテル留置中。排便は術後2日目まで認めず。腹部膨満感あり。"></textarea>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">運動・姿勢・安全</label>
+          <textarea class="form-textarea" id="mobility" placeholder="例：術後安静指示。端座位可能。歩行はリハビリ開始前。転倒リスク高い。"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">睡眠・疼痛・不安</label>
+          <textarea class="form-textarea" id="post_sleep_pain" placeholder="例：術後疼痛NRS4/10。睡眠薬使用。夜間何度も目覚める。手術への不安を訴える。"></textarea>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">清潔・皮膚状態</label>
+          <textarea class="form-textarea" id="hygiene" placeholder="例：清拭実施。仙骨部に発赤あり（ステージⅠ）。口腔ケア自立。義歯なし。"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">コミュニケーション・精神状態</label>
+          <textarea class="form-textarea" id="communication" placeholder="例：意識清明。日本語のみ。家族に心配をかけたくないと話している。閉鎖的な印象。"></textarea>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">衣類の着脱</label>
+          <textarea class="form-textarea" id="clothing" placeholder="例：着替えは自立。術後は前開きの衣類が必要。靴下の着脱に介助を要する。"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">体温調節・環境調整</label>
+          <textarea class="form-textarea" id="thermoreg" placeholder="例：寒がりで掛け物を追加。室温調整は看護師に依頼。発熱時はクーリング実施。"></textarea>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label">信仰・価値観・大切にしていること</label>
+          <textarea class="form-textarea" id="belief" placeholder="例：特定の信仰なし。家族との時間を大切にしている。宗教上の食事制限なし。"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">遊び・レクリエーション・気分転換</label>
+          <textarea class="form-textarea" id="recreation" placeholder="例：入院前は園芸と散歩が日課。入院後はテレビのみで気分転換が不足。"></textarea>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">学習・病気への理解・知りたいこと</label>
+        <textarea class="form-textarea" id="learning" placeholder="例：病気の説明は理解している様子。退院後の食事管理について知りたいと話している。"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">その他（信仰・社会的背景・家族サポートなど）</label>
+        <textarea class="form-textarea" id="other_info" placeholder="例：夫と2人暮らし。長女が週2回訪問。宗教的制限なし。経済的問題なし。"></textarea>
+      </div>
+    </div>
+
+    <div style="text-align:right;margin:8px 0;"><button type="button" onclick="deleteAllData14k()" style="padding:8px 14px;background:none;border:1px solid #b53020;color:#b53020;border-radius:8px;cursor:pointer;font-size:13px;">🗑 入力・結果・連携データをすべて削除</button></div>
+    <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
+      <span class="btn-icon">✦</span>
+      14項目の充足状況を分析する
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>ヘンダーソンの14項目を分析中...</p>
+    <p style="font-size:12px;color:var(--text3);margin-top:6px">患者情報をもとに充足・未充足を判定しています</p>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="results-header">
+      <div class="results-title">アセスメント結果</div>
+      <div class="summary-badges" id="summaryBadges"></div>
+    </div>
+
+    <div class="alert-box">
+      ⚠️ AIの出力は、考える順番を示す参考例です。丸写しせず、自分の言葉で書き直してください。根拠が自分の観察と合っているか、必ず確かめてください。実際の看護記録・臨床判断は必ず指導者・担当看護師の確認のもとで行ってください。
+    </div>
+
+    <div id="staleNotice" role="alert" style="display:none;margin-bottom:16px;padding:12px 16px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.7;">⚠️ 分析後に患者情報が編集されています。下の結果は編集前の入力に基づくため、現在の入力とは合っていない可能性があります。入力画面に戻って再分析してください。コピー・保存・他ツールへの連携を行う場合は、確認メッセージが出ます。</div>
+
+    <div class="items-grid" id="itemsGrid"></div>
+
+    <div style="text-align:center; margin-top: 24px;">
+      <button onclick="resetForm()" style="padding:10px 28px;background:none;border:1px solid var(--border2);border-radius:var(--radius);font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--text2);cursor:pointer;">
+        ← 入力画面に戻る
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<footer class="app-footer">
+  ヘンダーソン看護論 14の基本的欲求に基づくアセスメント支援ツール &nbsp;|&nbsp; 看護学習用
+</footer>
+
+<script>
+// ── ヘンダーソン14項目（正式名称。ここが唯一の定義で、プロンプト・表示・連携テキストはすべてこれを使う）──
+const HENDERSON_ITEMS = [
+  {id:1,title:"正常に呼吸する"},
+  {id:2,title:"適切に飲食する"},
+  {id:3,title:"あらゆる排泄経路から排泄する"},
+  {id:4,title:"身体の位置を動かし、良い姿勢を保持する"},
+  {id:5,title:"睡眠と休息をとる"},
+  {id:6,title:"適切な衣類を選んで着脱する"},
+  {id:7,title:"衣類の調節と環境の調整により体温を正常範囲内に維持する"},
+  {id:8,title:"身体を清潔に保ち、身だしなみを整え、皮膚を保護する"},
+  {id:9,title:"環境の危険を避け、他者を傷つけない"},
+  {id:10,title:"自分の感情・欲求・恐怖あるいは気分を表現して、他者とコミュニケーションをもつ"},
+  {id:11,title:"自分の信仰に従い礼拝する"},
+  {id:12,title:"達成感をもたらすような仕事をする"},
+  {id:13,title:"遊びやレクリエーションに参加する"},
+  {id:14,title:"正常な発達及び健康を導くような学習をし、発見をし、あるいは好奇心を満足させる"}
+];
+// status と判定用語の対応：partial（部分充足）は「潜在的未充足」として扱う。
+// ④結論では unfulfilled→「未充足」、partial→「潜在的未充足」と明記する。
+const STATUS_LABELS = {fulfilled:"充足",partial:"部分充足（潜在的未充足）",unfulfilled:"未充足",unknown:"情報不足"};
+
+function collectInputs() {
+  return {
+    age_sex: document.getElementById('age_sex').value,
+    diagnosis: document.getElementById('diagnosis').value,
+    treatment: document.getElementById('treatment').value,
+    hospital_days: document.getElementById('hospital_days').value,
+    pre_adl: document.getElementById('pre_adl').value,
+    pre_nutrition: document.getElementById('pre_nutrition').value,
+    pre_elimination: document.getElementById('pre_elimination').value,
+    pre_sleep: document.getElementById('pre_sleep').value,
+    pre_role: document.getElementById('pre_role').value,
+    pre_other: document.getElementById('pre_other').value,
+    vitals: document.getElementById('vitals').value,
+    resp_circ: document.getElementById('resp_circ').value,
+    post_nutrition: document.getElementById('post_nutrition').value,
+    post_elimination: document.getElementById('post_elimination').value,
+    mobility: document.getElementById('mobility').value,
+    post_sleep_pain: document.getElementById('post_sleep_pain').value,
+    hygiene: document.getElementById('hygiene').value,
+    communication: document.getElementById('communication').value,
+    clothing: (document.getElementById('clothing')||{}).value || '',
+    thermoreg: (document.getElementById('thermoreg')||{}).value || '',
+    belief: (document.getElementById('belief')||{}).value || '',
+    recreation: (document.getElementById('recreation')||{}).value || '',
+    learning: (document.getElementById('learning')||{}).value || '',
+    other_info: document.getElementById('other_info').value
+  };
+}
+
+// ── AI設定（Gemini専用） ──
+let keyVisible = false;
+
+function escHtml14k(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function isValidGeminiKey(v){return /^(AIza|AQ\.)[0-9A-Za-z_.-]{20,}$/.test(String(v||'').trim());}
+function deleteAllData14k(){
+  if(!confirm('入力内容・アセスメント結果・連携データをこのブラウザからすべて削除しますか？\nAPIキーは削除されません。')) return;
+  ['henderson_14_inputs','shared_nursing_assessment_json','shared_nursing_assessment','nurse_techo_to_14k'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+  document.querySelectorAll('#inputSection input, #inputSection textarea').forEach(function(el){el.value='';});
+  window._lastAnalysis=null;
+  if (typeof clearAnalysisFreshness === 'function') clearAnalysisFreshness();
+  var an=document.getElementById('autosaveNotice'); if(an){an.style.display='none'; an.textContent='';}
+  var g=document.getElementById('itemsGrid'); if(g) g.innerHTML='';
+  var b=document.getElementById('summaryBadges'); if(b) b.innerHTML='';
+  document.getElementById('results').classList.remove('active');
+  document.getElementById('analyzeBtn').disabled=false;
+  alert('入力・結果・連携データを削除しました。');
+}
+function initGeminiKey() {
+  // 旧版で他社AIを選んでいた場合の保存値は使わず、共通キーだけを復元する
+  try { localStorage.removeItem('ai_provider_14k'); } catch (e) {}
+  const keyInput = document.getElementById('apiKeyInput');
+  keyInput.placeholder = 'APIキー（Google AI Studio）';
+  keyInput.value = localStorage.getItem('gemini_api_key') || '';
+  onKeyInput();
+}
+
+function onKeyInput() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const status = document.getElementById('aiStatus');
+  if (!key) {
+    status.textContent = localStorage.getItem('gemini_api_key') ? '保存済みキーあり（欄を空にしても消えません）' : 'キー未設定';
+    status.className = 'ai-status';
+  } else if (!isValidGeminiKey(key)) {
+    status.textContent = 'キー形式を確認中（保存していません）';
+    status.className = 'ai-status error';
+  } else {
+    status.textContent = 'キー設定済み ✓';
+    status.className = 'ai-status ok';
+  }
+}
+
+function toggleKeyVisibility() {
+  keyVisible = !keyVisible;
+  const input = document.getElementById('apiKeyInput');
+  input.type = keyVisible ? 'text' : 'password';
+  document.querySelector('.ai-key-toggle').textContent = keyVisible ? '隠す' : '表示';
+}
+
+// ── Gemini API呼び出し（共通：タイムアウト・連打防止・日本語エラー）──
+let _apiInFlight = false;
+const GEMINI_TIMEOUT_MS = 60000;
+
+function setApiButtonsDisabled(disabled) {
+  ['analyzeBtn','testBtn'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.disabled = disabled;
+  });
+}
+
+function geminiHttpErrorMessage(status) {
+  if (status === 400) return '送信内容またはAPIキーに問題があり、AIが受け付けませんでした。APIキーが正しいか確認して、もう一度お試しください。';
+  if (status === 401 || status === 403) return 'APIキーが無効か、このキーでは利用できない状態です。Google AI Studioでキーの状態を確認してください。';
+  if (status === 404) return '使用するAIモデルが見つかりませんでした。時間をおいてもう一度お試しください。続く場合は管理者に連絡してください。';
+  if (status === 429) return 'AIの利用制限（回数・上限）に達しました。しばらく待ってから、もう一度お試しください。';
+  if (status >= 500) return 'AIサーバー側で一時的な問題が起きています。時間をおいて、もう一度お試しください。';
+  return 'AIサーバーでエラーが発生しました（コード ' + status + '）。時間をおいて、もう一度お試しください。';
+}
+
+// キーはURLクエリではなく x-goog-api-key ヘッダで送る（URLに残らない）
+async function fetchGeminiGenerate(apiKey, body) {
+  const controller = new AbortController();
+  const timer = setTimeout(function(){ controller.abort(); }, GEMINI_TIMEOUT_MS);
+  let response;
+  try {
+    response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+  } catch (e) {
+    if (controller.signal.aborted || (e && e.name === 'AbortError')) {
+      throw new Error('AIからの応答が60秒以内に返らなかったため中断しました。通信環境を確認し、もう一度お試しください。入力が長い場合は短くすると改善することがあります。');
+    }
+    throw new Error('AIサーバーに接続できませんでした。通信環境を確認して、もう一度お試しください。');
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!response.ok) {
+    // サーバー側の英語メッセージはそのまま出さず、日本語に置き換える
+    try { await response.json(); } catch (e) {}
+    throw new Error(geminiHttpErrorMessage(response.status));
+  }
+  try {
+    return await response.json();
+  } catch (e) {
+    throw new Error('AIからの応答を読み取れませんでした。もう一度お試しください。');
+  }
+}
+
+function extractGeminiText(data) {
+  const candidate = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
+  if (!candidate) {
+    if (data && data.promptFeedback && data.promptFeedback.blockReason) {
+      throw new Error('入力内容がAIの安全基準によりブロックされ、回答が返りませんでした。表現を見直して、もう一度お試しください。');
+    }
+    throw new Error('AIから回答が返りませんでした（回答候補が空でした）。もう一度お試しください。');
+  }
+  const finish = candidate.finishReason || '';
+  if (finish === 'MAX_TOKENS') {
+    throw new Error('AIの回答が長すぎて途中で切れてしまいました。入力を短くするか、もう一度分析してください。');
+  }
+  if (finish === 'SAFETY' || finish === 'RECITATION' || finish === 'BLOCKLIST' || finish === 'PROHIBITED_CONTENT' || finish === 'SPII') {
+    throw new Error('AIの安全基準により回答が途中で止まりました。入力の表現を見直して、もう一度お試しください。');
+  }
+  if (finish && finish !== 'STOP' && finish !== 'FINISH_REASON_UNSPECIFIED') {
+    throw new Error('AIの回答が途中で止まってしまいました。もう一度分析してください。');
+  }
+  const parts = (candidate.content && candidate.content.parts) || [];
+  const text = parts.filter(p => p.text && !p.thought).map(p => p.text).join('');
+  if (!text) {
+    throw new Error('AIから回答の本文が返りませんでした。もう一度お試しください。');
+  }
+  return text;
+}
+
+async function testConnection() {
+  if (_apiInFlight) return;
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  const status = document.getElementById('aiStatus');
+  const btn = document.getElementById('testBtn');
+  if (!apiKey) {
+    status.textContent = 'キーを入力してください';
+    status.className = 'ai-status error';
+    return;
+  }
+  _apiInFlight = true;
+  setApiButtonsDisabled(true);
+  btn.textContent = 'テスト中...';
+  status.textContent = '接続確認中...';
+  status.className = 'ai-status';
+  try {
+    await fetchGeminiGenerate(apiKey, {
+      contents: [{ parts: [{ text: 'こんにちは。「OK」とだけ返答してください。' }] }],
+      generationConfig: { maxOutputTokens: 50 }
+    });
+    status.textContent = 'Gemini 3.5 Flash-Lite 接続成功 ✓';
+    status.className = 'ai-status ok';
+  } catch (e) {
+    status.textContent = '接続失敗 ✗　' + (e && e.message ? e.message : '原因不明のエラーです。もう一度お試しください。');
+    status.className = 'ai-status error';
+  } finally {
+    _apiInFlight = false;
+    setApiButtonsDisabled(false);
+    btn.textContent = '接続テスト';
+  }
+}
+
+async function runAnalysis() {
+  if (_apiInFlight) return;
+  const inputs = collectInputs();
+  const hasData = Object.values(inputs).some(v => v.trim() !== '');
+  if (!hasData) { alert('患者情報を入力してください。'); return; }
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  if (!apiKey) {
+    alert('APIキーを設定してください。\n\n画面上部の「APIキー」欄に入力してください。');
+    return;
+  }
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const originalBtnHtml = analyzeBtn.innerHTML;
+  _apiInFlight = true;
+  setApiButtonsDisabled(true);
+  analyzeBtn.innerHTML = '分析中...（最大60秒ほどかかります）';
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('results').classList.remove('active');
+  try {
+    const parsed = await callGemini(apiKey, buildPrompt(inputs));
+    renderResults(parsed);
+  } catch (e) {
+    alert('分析できませんでした。\n' + (e && e.message ? e.message : '原因不明のエラーです。もう一度お試しください。'));
+  } finally {
+    // 成功・失敗どちらでも再分析できるようボタン状態を戻す
+    _apiInFlight = false;
+    setApiButtonsDisabled(false);
+    analyzeBtn.innerHTML = originalBtnHtml;
+    document.getElementById('loading').classList.remove('active');
+  }
+}
+
+// ── Gemini API ──
+async function callGemini(apiKey, prompt) {
+  const data = await fetchGeminiGenerate(apiKey, {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      maxOutputTokens: 8192,
+      responseMimeType: "application/json"
+    }
+  });
+  return parseJSON(extractGeminiText(data));
+}
+
+// ── JSON parser ──
+function parseJSON(text) {
+  const clean = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+  try {
+    return JSON.parse(clean);
+  } catch (e) {
+    const match = clean.match(/\{[\s\S]*\}/);
+    if (match) {
+      try { return JSON.parse(match[0]); } catch (e2) {}
+    }
+    throw new Error('AIの回答を読み取れる形式で受け取れませんでした。もう一度分析してください。入力が長い場合は短くすると改善することがあります。');
+  }
+}
+
+function buildPrompt(d) {
+  return `あなたはヘンダーソンの看護論に精通した看護教育の専門家です。
+以下の患者情報をもとに、ヘンダーソンの14の基本的欲求それぞれについて充足状況を分析してください。
+ヘンダーソンの主要概念を土台にしてください：人間は自分の欲求を満たすための体力・意志力・知識を持ち自立した存在である。健康とは他者の助けを受けずに基本的欲求を満たす能力があること。環境とは生命と成長発達に影響するあらゆる外的条件と影響物（物理的・社会的・文化的）である。看護とは病人であれ健康人であれ、各人が健康の回復に資するような行動を助けることである。
+判断の際は、常在条件（年齢、気質・感情の状態、社会的・文化的状態、身体的・知的能力）と病理的状態（手術前後、疼痛、発熱、意識障害、動けない状態など）が基本的欲求に与える影響をふまえ、体力・意志力・知識の側面から、その人が基本的欲求を充足する能力があるかどうかを判断してください。
+意志力は「これまで〜現在〜これからの認識」、知識は「その項目に関する知識と、自分の状態を維持・促進する管理方法の知識」の形で捉えてください。
+
+## 患者情報
+
+【基本情報】
+- 年齢・性別：${d.age_sex}
+- 診断名・主疾患：${d.diagnosis}
+- 入院目的・治療：${d.treatment}
+- 現在の状況：${d.hospital_days}
+
+【入院前の生活状況】
+- ADL・日常生活：${d.pre_adl}
+- 食事・栄養・水分：${d.pre_nutrition}
+- 排泄：${d.pre_elimination}
+- 睡眠・休息：${d.pre_sleep}
+- 仕事・役割・趣味：${d.pre_role}
+- 既往歴・服薬・その他：${d.pre_other}
+
+【入院後の状態】
+- バイタル・検査データ：${d.vitals}
+- 呼吸・循環：${d.resp_circ}
+- 食事・栄養：${d.post_nutrition}
+- 排泄：${d.post_elimination}
+- 運動・姿勢・安全：${d.mobility}
+- 睡眠・疼痛・不安：${d.post_sleep_pain}
+- 清潔・皮膚：${d.hygiene}
+- コミュニケーション・精神：${d.communication}
+- 衣類の着脱：${d.clothing || ''}
+- 体温調節・環境調整：${d.thermoreg || ''}
+- 信仰・価値観：${d.belief || ''}
+- 遊び・レクリエーション：${d.recreation || ''}
+- 学習・病気への理解：${d.learning || ''}
+- その他：${d.other_info}
+
+## 指示
+ヘンダーソンの14の基本的欲求それぞれについてstatusを判定し、以下のJSON形式で回答してください。
+各項目の分析は看護学生が理解しやすい平易な日本語で書いてください。
+項目のtitleは必ず次の14項目の正式名称を、id順にそのまま使ってください（言い換え・順序変更は禁止）：${HENDERSON_ITEMS.map(h => h.id + ' ' + h.title).join('／')}
+
+【重要・出力量の削減ルール】
+- status が "fulfilled"（充足）または "unknown"（情報不足）の項目は、summary のみ返してください。assessment・evidence・nursing_points は空文字または空配列にしてください。
+- status が "unfulfilled"（未充足）または "partial"（部分充足＝潜在的未充足）の項目のみ、assessment・evidence・nursing_pointsを詳しく記述してください。
+- 【判定用語の対応】partial は画面表示では「部分充足（潜在的未充足）」とし、④結論では「潜在的未充足」と判定してください。unfulfilled は④結論で「未充足」と判定してください。
+- assessment は次のアセスメント基準（思考ステップ）で書いてください：
+  ①現在の状態（S・Oデータの統合と要約。数字や発言など根拠を含める。根拠が入力情報に存在しない内容は書かない）
+  ②なぜその状態になっているか（要因の分析を【体力・身体機能面】【意志力・意欲・認識面】【知識・技術・理解面】【環境・サポート面】の4視点で分け、どれが一番大きな阻害要因かを示す）
+  ③今後の予測（【強み】と【リスク】の両方を書く）
+  ④結論（「対象者は現在＜①の状態＞であり、＜②の要因＞によって＜③のリスク＞が生じるおそれがある。そのため、この項目は＜未充足／潜在的未充足＞と判断し、＜看護の方向性・必要な援助＞が必要である。」の文章形式で締める。＜未充足／潜在的未充足＞のスロットには、status が unfulfilled なら「未充足」、partial なら「潜在的未充足」を必ず入れること）
+- 入力情報にない事実・数値・発言を創作しないでください。情報が不足する視点は「情報不足」と書いてください。
+
+以下のJSONのみを返してください（コードブロックなし、前置き・後置きなし）：
+
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "正常に呼吸する",
+      "status": "fulfilled | partial | unfulfilled | unknown",
+      "summary": "30字以内の一言判定理由（全項目必須）",
+      "assessment": "未充足・部分充足（潜在的未充足）のみ：上記①〜④の思考ステップで書く（①現状の要約 ②要因分析4視点 ③強みとリスク ④未充足／潜在的未充足の判断を含む結論文）。それ以外は空文字",
+      "evidence": ["未充足・部分充足（潜在的未充足）のみ：入力情報にある根拠を、ある分だけ挙げる（個数のノルマはない。根拠がなければ無理に作らず空配列にし、assessmentに「情報不足」と書く）。それ以外は空配列"],
+      "nursing_points": "未充足・部分充足（潜在的未充足）のみ：観察・介入のポイント（2文）。それ以外は空文字"
+    },
+    ... (14項目すべて)
+  ]
+}
+
+statusの基準：
+- fulfilled：基本的欲求が現在満たされている
+- partial：部分的に満たされているが不十分で、今後未充足になるおそれがある（＝潜在的未充足として扱う）、または入院前は充足していたが現在は変化あり
+- unfulfilled：明らかに充足されていない、または緊急性の高い問題あり
+- unknown：情報不足で判断困難`;
+}
+
+
+const INPUT_LABELS = {age_sex:"年齢・性別",diagnosis:"診断名・主疾患",treatment:"入院目的・治療内容",hospital_days:"入院日数・術後日数",pre_adl:"入院前 ADL・日常生活",pre_nutrition:"入院前 食事・栄養・水分",pre_elimination:"入院前 排泄",pre_sleep:"入院前 睡眠・休息",pre_role:"入院前 仕事・役割・趣味",pre_other:"入院前 既往歴・服薬・その他",vitals:"バイタルサイン・検査データ",resp_circ:"呼吸・循環状態",post_nutrition:"入院後 食事・栄養",post_elimination:"入院後 排泄",mobility:"運動・姿勢・安全",post_sleep_pain:"睡眠・疼痛・不安",hygiene:"清潔・皮膚状態",communication:"コミュニケーション・精神状態",clothing:"衣類の着脱",thermoreg:"体温調節・環境調整",belief:"信仰・価値観",recreation:"遊び・レクリエーション",learning:"学習・病気への理解",other_info:"その他"};
+
+function buildShareText() {
+  const d = collectInputs();
+  const lines = ["【患者情報（入力データ）】"];
+  for (const key of Object.keys(INPUT_LABELS)) {
+    const v = (d[key] || "").trim();
+    if (v) lines.push(`■${INPUT_LABELS[key]}：${v}`);
+  }
+  const data = window._lastAnalysis;
+  if (data && Array.isArray(data.items)) {
+    lines.push("", "【ヘンダーソン14項目 アセスメント結果】");
+    const sorted = [...data.items].sort((a,b)=>a.id-b.id);
+    for (const item of sorted) {
+      const canon = HENDERSON_ITEMS.find(h=>h.id===item.id);
+      const title = canon ? canon.title : item.title;
+      lines.push(`◆${item.id}. ${title}【${STATUS_LABELS[item.status]||item.status}】${item.summary||""}`);
+      if (item.assessment) lines.push(`  根拠：${item.assessment}`);
+      if (Array.isArray(item.evidence) && item.evidence.length) lines.push(`  データ：${item.evidence.map(String).join("／")}`);
+      if (item.nursing_points) lines.push(`  看護のポイント：${item.nursing_points}`);
+    }
+  }
+  return lines.join("\n");
+}
+
+function saveSharedAssessment() {
+  const d = collectInputs();
+  const text = buildShareText();
+  const payload = {
+    version: 2,
+    savedAt: new Date().toISOString(),
+    caseLabel: ((d.age_sex||"") + " " + (d.diagnosis||"")).trim(),
+    inputs: d,
+    results: window._lastAnalysis || null,
+    text: text
+  };
+  try {
+    localStorage.setItem('shared_nursing_assessment_json', JSON.stringify(payload));
+    localStorage.setItem('shared_nursing_assessment', text);
+    payload._saved = true;
+  } catch(e) { payload._saved = false; payload._saveError = e && e.message ? e.message : String(e); }
+  return payload;
+}
+
+function normalizeAnalysis(data){
+  var raw = (data && Array.isArray(data.items)) ? data.items : [];
+  var validStatus = {fulfilled:1,partial:1,unfulfilled:1,unknown:1};
+  var byId = {};
+  raw.forEach(function(it){
+    if(!it || typeof it!=='object') return;
+    var id = parseInt(it.id,10);
+    if(!(id>=1 && id<=14)) return;
+    var canon = HENDERSON_ITEMS.find(function(h){return h.id===id;});
+    var ev = it.evidence;
+    if(typeof ev==='string') ev = ev ? [ev] : [];
+    if(!Array.isArray(ev)) ev = [];
+    byId[id] = {
+      id:id,
+      title: canon ? canon.title : String(it.title||''),
+      status: validStatus[it.status] ? it.status : 'unknown',
+      summary: String(it.summary||''),
+      assessment: String(it.assessment||''),
+      evidence: ev.map(function(e){return String(e);}),
+      nursing_points: String(it.nursing_points||'')
+    };
+  });
+  var items=[];
+  for(var i=1;i<=14;i++){
+    if(byId[i]) items.push(byId[i]);
+    else { var c=HENDERSON_ITEMS.find(function(h){return h.id===i;}); items.push({id:i,title:c?c.title:'',status:'unknown',summary:'AI応答にこの項目がありませんでした',assessment:'',evidence:[],nursing_points:''}); }
+  }
+  return {items:items};
+}
+// ── 分析結果の鮮度（分析後に入力が編集されたら古い結果として警告する）──
+let _analysisInputSnapshot = null;
+function checkAnalysisFreshness() {
+  var stale = !!(window._lastAnalysis && _analysisInputSnapshot !== null &&
+    JSON.stringify(collectInputs()) !== _analysisInputSnapshot);
+  var notice = document.getElementById('staleNotice');
+  if (notice) notice.style.display = stale ? 'block' : 'none';
+  return stale;
+}
+function clearAnalysisFreshness() {
+  _analysisInputSnapshot = null;
+  var notice = document.getElementById('staleNotice');
+  if (notice) notice.style.display = 'none';
+}
+function confirmIfStale(actionLabel) {
+  if (!checkAnalysisFreshness()) return true;
+  return confirm('分析後に患者情報が編集されています。\n結果は編集前の入力に基づくため、現在の入力とは合っていない可能性があります。\n\n再分析せずに、このまま' + actionLabel + 'しますか？');
+}
+function confirmStaleBeforeLink() {
+  return confirmIfStale('連携先を開く（連携先には分析時点の結果が渡ります）');
+}
+
+function renderResults(data) {
+  data = normalizeAnalysis(data);
+  window._lastAnalysis = data;
+  _analysisInputSnapshot = JSON.stringify(collectInputs());
+  checkAnalysisFreshness();
+  // 分析後もそのまま再分析できるよう、分析ボタンを有効に戻す
+  document.getElementById('analyzeBtn').disabled = false;
+  document.getElementById('loading').classList.remove('active');
+  document.getElementById('results').classList.add('active');
+
+  const items = data.items || [];
+  const statusLabel = STATUS_LABELS;
+  const needsDetail = s => s === 'unfulfilled' || s === 'partial';
+
+  // Summary badges
+  const counts = { fulfilled: 0, partial: 0, unfulfilled: 0, unknown: 0 };
+  items.forEach(it => { if (counts[it.status] !== undefined) counts[it.status]++; });
+  document.getElementById('summaryBadges').innerHTML = Object.entries(counts)
+    .filter(([, v]) => v > 0)
+    .map(([k, v]) => `<span class="badge badge-${k}">${statusLabel[k]} ${v}</span>`)
+    .join('');
+
+  // Separate into problem items and ok items
+  const problemItems = items.filter(it => needsDetail(it.status));
+  const okItems = items.filter(it => !needsDetail(it.status));
+
+  let html = '';
+
+  // ── Problem items (unfulfilled / partial) – full detail cards
+  if (problemItems.length > 0) {
+    html += `<div class="results-section-label">要注意項目（未充足・部分充足（潜在的未充足））</div>`;
+    html += problemItems.map((item, i) => {
+      const idx = 'p' + i;
+      const evidenceChips = (item.evidence || []).map(e => `<span class="chip">${escHtml14k(e)}</span>`).join('');
+      return `
+        <div class="item-card status-${item.status} open" id="card-${idx}">
+          <div class="item-header" onclick="toggleCard('${idx}')">
+            <div class="item-number">${item.id}</div>
+            <div class="item-title-wrap">
+              <div class="item-need-title">${escHtml14k(item.title)}</div>
+              <span class="status-label">${statusLabel[item.status]}　${escHtml14k(item.summary || '')}</span>
+            </div>
+            <span class="item-chevron">▼</span>
+          </div>
+          <div class="item-body">
+            ${item.assessment ? `<div class="analysis-section">
+              <div class="analysis-label">アセスメント</div>
+              <div class="analysis-text" style="white-space:pre-wrap;">${escHtml14k(item.assessment)}</div>
+            </div>` : ''}
+            ${evidenceChips ? `<div class="analysis-section">
+              <div class="analysis-label">根拠となる情報</div>
+              <div class="evidence-chips">${evidenceChips}</div>
+            </div>` : ''}
+            ${item.nursing_points ? `<div class="analysis-section" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+              <div class="analysis-label">看護のポイント</div>
+              <div class="analysis-text" style="color:var(--teal);white-space:pre-wrap;">${escHtml14k(item.nursing_points)}</div>
+            </div>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── OK items (fulfilled / unknown) – compact inline list
+  if (okItems.length > 0) {
+    html += `<div class="results-section-label" style="margin-top:24px;">充足・情報不足項目</div>`;
+    html += `<div class="ok-items-list">` +
+      okItems.map(item => `
+        <div class="ok-item status-${item.status}">
+          <span class="ok-num">${item.id}</span>
+          <span class="ok-title">${escHtml14k(item.title)}</span>
+          <span class="ok-status-label badge badge-${item.status}">${statusLabel[item.status]}</span>
+          <span class="ok-summary">${escHtml14k(item.summary || '')}</span>
+        </div>`).join('') +
+      `</div>`;
+  }
+
+  document.getElementById('itemsGrid').innerHTML = html;
+  saveSharedAssessment();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleCard(idx) {
+  document.getElementById(`card-${idx}`).classList.toggle('open');
+}
+
+function resetForm() {
+  document.getElementById('results').classList.remove('active');
+  document.getElementById('analyzeBtn').disabled = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+  // ▼ 14koumoku 機能追加（APIキー自動保存 ＆ テキスト保存ボタン自動挿入）
+window.addEventListener('DOMContentLoaded', () => {
+  // 1. Gemini共通キーの自動復元と自動保存
+  initGeminiKey();
+  const keyInput = document.getElementById('apiKeyInput');
+  if (keyInput) {
+    keyInput.addEventListener('input', () => {
+      const v = keyInput.value.trim();
+      // 空欄では共有キーを消さない。形式が正しいキーだけ保存・伝播する
+      if (isValidGeminiKey(v)) { try{localStorage.setItem('gemini_api_key', v);}catch(e){} }
+    });
+  }
+
+  // 2. 結果表示エリア（itemsGrid）の上に「テキスト保存・コピー・関連図連携」バーを追加
+  const grid = document.getElementById('itemsGrid');
+  if (grid && grid.parentNode) {
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center;';
+    bar.innerHTML = `
+      <button type="button" onclick="downloadAssessmentTxt()" style="padding:8px 14px; background:#16a085; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">📄 テキスト(.txt)で保存</button>
+      <button type="button" onclick="copyAssessmentText()" style="padding:8px 14px; background:#0288d1; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">📋 テキストをコピー</button>
+      <a href="https://kangobansou.github.io/kanrenzu/" target="_blank" onclick="return confirmStaleBeforeLink()" style="padding:8px 14px; background:#d81b60; color:#fff; text-decoration:none; border-radius:6px; font-weight:bold;">🩺 この結果で関連図を作る →</a>
+      <a href="https://kangobansou.github.io/Nurse-techo/" target="_blank" onclick="return confirmStaleBeforeLink()" style="padding:8px 14px; background:#5b8c5a; color:#fff; text-decoration:none; border-radius:6px; font-weight:bold;">📔 ナース手帖で記録を作る →</a>
+    `;
+    grid.parentNode.insertBefore(bar, grid);
+  }
+});
+
+
+// iPhone/iPadはダウンロード属性が効かない（特にホーム画面追加後のPWA）ため、
+// 共有シートで「ファイルに保存」を選べる形にする。PCは従来どおりダウンロード。
+async function saveTextBlobIOSAware(blob, filename) {
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    try {
+      const file = new File([blob], filename, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return true;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false; // ユーザーが共有をキャンセル
+      alert('共有シートでの保存に失敗しました（' + (e && e.message ? e.message : e) + '）。ダウンロード方式で再試行します。');
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+// テキストファイル（.txt）として保存（iPhoneは共有シート経由）
+async function downloadAssessmentTxt() {
+  if (!confirmIfStale('テキスト保存する（入力は最新、結果は分析時点のものになります）')) return;
+  const saved = saveSharedAssessment();
+  if (!saved._saved) alert('連携データの保存に失敗しました（' + (saved._saveError||'不明なエラー') + '）。テキスト保存は続けます。');
+  const text = buildShareText();
+  if (!text.trim()) return alert('先にアセスメントを実行してください。');
+  const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' });
+  const okSave = await saveTextBlobIOSAware(blob, `ヘンダーソン14項目_${new Date().toISOString().slice(0, 10)}.txt`);
+  if (okSave === false) alert('保存をキャンセルしました。ファイルは保存されていません。');
+}
+
+// clipboard APIが使えない環境（iPhoneの一部）向けのフォールバック
+function fallbackCopyText(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  if (ok) done();
+  else alert('自動コピーできませんでした。テキストを手動でコピーしてください。');
+}
+
+// クリップボードへコピー＆連携保存
+function copyAssessmentText() {
+  if (!confirmIfStale('コピー・連携保存する（入力は最新、結果は分析時点のものになります）')) return;
+  const saved = saveSharedAssessment();
+  if (!saved._saved) { alert('連携データの保存に失敗しました（' + (saved._saveError||'不明なエラー') + '）。コピーだけ行います。'); }
+  const text = buildShareText();
+  if (!text.trim()) return alert('先にアセスメントを実行してください。');
+  const done = () => alert('アセスメント結果をコピーし、関連図ツールへ連携保存しました！');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyText(text, done));
+  } else {
+    fallbackCopyText(text, done);
+  }
+}
+</script>
+
+<script>
+// ── 入力の自動保存（このブラウザにのみ保存）──
+(function(){
+  var IDS = ["age_sex","diagnosis","treatment","hospital_days","pre_adl","pre_nutrition","pre_elimination","pre_sleep","pre_role","pre_other","vitals","resp_circ","post_nutrition","post_elimination","mobility","post_sleep_pain","hygiene","communication","clothing","thermoreg","belief","recreation","learning","other_info"];
+  function save(){
+    var values = {};
+    IDS.forEach(function(id){ var el=document.getElementById(id); if(el) values[id]=el.value; });
+    try { localStorage.setItem('henderson_14_inputs', JSON.stringify({savedAt:new Date().toISOString(), values:values})); } catch(e) {}
+  }
+  // ページを離れる・隠れる直前にも保存する（入力直後に移動しても失わない）
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') save(); });
+  window.addEventListener('DOMContentLoaded', function(){
+    try {
+      var raw = localStorage.getItem('henderson_14_inputs');
+      if (raw) {
+        var saved = JSON.parse(raw);
+        var restored = false;
+        IDS.forEach(function(id){ var el=document.getElementById(id); if(el && saved.values && saved.values[id]) { el.value=saved.values[id]; restored = true; } });
+        if (restored) {
+          var notice = document.getElementById('autosaveNotice');
+          if (notice) {
+            var when = saved.savedAt ? new Date(saved.savedAt).toLocaleString('ja-JP') : '日時不明';
+            notice.textContent = '前回入力した内容を復元しました（保存日時：' + when + '）。別の患者さんの場合は、下の「入力・結果・連携データをすべて削除」で消してから入力してください。';
+            notice.style.display = 'block';
+          }
+        }
+      }
+    } catch(e) {}
+    IDS.forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('input', function(){
+      save();
+      if (typeof checkAnalysisFreshness === 'function') checkAnalysisFreshness();
+    }); });
+  });
+})();
+</script>
+
+<script>
+// ── ナース手帖からの再アセスメントデータ受け取り ──
+window.addEventListener('DOMContentLoaded', () => {
+  let payload = null;
+  try { const raw = localStorage.getItem('nurse_techo_to_14k'); if (raw) payload = JSON.parse(raw); } catch(e) {}
+  if (!payload || !payload.inputs) return;
+  const when = payload.savedAt ? new Date(payload.savedAt).toLocaleString('ja-JP') : '日時不明';
+  if (!confirm('ナース手帖から記録が届いています。\n\n送信日時：'+when+'\n事例：'+(payload.caseLabel||'（なし）')+'\n\nこの記録のS・Oデータで再アセスメントしますか？（該当欄に流し込みます）')) {
+    try { localStorage.removeItem('nurse_techo_to_14k'); } catch(e) {}
+    return;
+  }
+  const map = { age_sex:'age_sex', diagnosis:'diagnosis', treatment:'treatment', hospital_days:'hospital_days', pre_other:'pre_other', vitals:'vitals', resp_circ:'resp_circ', communication:'communication', other_info:'other_info', learning:'learning' };
+  // 別患者混入防止: 全入力欄をいったんクリアしてから適用する
+  document.querySelectorAll('#inputSection input, #inputSection textarea').forEach(function(el){ el.value=''; });
+  window._lastAnalysis = null;
+  if (typeof clearAnalysisFreshness === 'function') clearAnalysisFreshness();
+  var an2=document.getElementById('autosaveNotice'); if(an2){an2.style.display='none'; an2.textContent='';}
+  for (const key of Object.keys(map)) {
+    const el = document.getElementById(map[key]);
+    const v = payload.inputs[key];
+    if (el && v) { el.value = v; }
+  }
+  // 自動保存を新しい患者の内容で上書きする
+  var first = document.getElementById('age_sex');
+  if (first) first.dispatchEvent(new Event('input', {bubbles:true}));
+  try { localStorage.removeItem('nurse_techo_to_14k'); } catch(e) {}
+  alert('ナース手帖の記録を流し込みました。内容を確認して「分析する」を押してください。');
+});
+</script>
+</body>
+</html>
