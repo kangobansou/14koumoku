@@ -655,6 +655,25 @@ button{border-radius:999px}
   <div id="inputSection">
     <div role="alert" style="margin:12px 0;padding:10px 14px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.6;">⚠️ 患者さんを特定できる情報は入力しないでください（AI使用時はGoogleへ送信されます）。OK例「70代男性、肺炎で入院中」／NG例：氏名・病院名・入院日など。学校・実習先のAI規定も確認を。詳しくは <button type="button" class="help-open-btn" onclick="openHelp()">？ 使い方</button></div>
     <div id="autosaveNotice" role="status" style="display:none;margin:12px 0;padding:10px 14px;background:#e6f5f0;border:1px solid #52b89a;border-radius:8px;color:#0a5c47;font-size:13px;line-height:1.6;"></div>
+    <div style="display:flex;gap:8px;margin:12px 0;">
+      <button type="button" id="modeEasyBtn" onclick="setInputMode('easy')" style="flex:1;padding:12px;border-radius:10px;border:2px solid #0a7a6a;background:#0a7a6a;color:#fff;font-weight:700;cursor:pointer;">かんたん入力</button>
+      <button type="button" id="modeDetailBtn" onclick="setInputMode('detail')" style="flex:1;padding:12px;border-radius:10px;border:2px solid #0a7a6a;background:#fff;color:#0a7a6a;font-weight:700;cursor:pointer;">項目ごと入力</button>
+    </div>
+    <div id="easySection" class="section-card">
+      <div class="section-title"><span class="icon">✏️</span>かんたん入力</div>
+      <p style="font-size:13px;line-height:1.7;color:#445;">思いつくまま書いてください。「✨ AIで14項目に振り分ける」を押すと、項目ごとの欄に仕分けされます。仕分け後は項目ごと入力で確認・修正できます。</p>
+      <div class="form-group">
+        <label class="form-label">基本情報（性別・年齢・疾患・入院目的など）</label>
+        <textarea class="form-textarea" id="easy_basic" placeholder="例：性別：女性　年齢：70代　疾患：2型糖尿病、右大腿骨頸部骨折　術後3日目"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">患者さんの様子（自由入力）</label>
+        <textarea class="form-textarea" id="easy_free" style="min-height:140px" placeholder="例：独居。食事は6割、食欲低下。夜間トイレ1回。術後疼痛NRS4。家族に心配をかけたくないと話している…"></textarea>
+      </div>
+      <button type="button" id="easySortBtn" onclick="sortEasyInput()" style="width:100%;padding:14px;border:none;border-radius:10px;background:#0a7a6a;color:#fff;font-weight:700;cursor:pointer;">✨ AIで14項目に振り分ける</button>
+      <div id="easyStatus" style="font-size:13px;margin-top:8px;line-height:1.6;"></div>
+    </div>
+    <div id="detailSection">
     <div class="section-card">
       <div class="section-title">
         <span class="icon">①</span>基本情報
@@ -790,6 +809,7 @@ button{border-radius:999px}
     </div>
 
     <div style="text-align:right;margin:8px 0;"><button type="button" onclick="deleteAllData14k()" style="padding:8px 14px;background:none;border:1px solid #b53020;color:#b53020;border-radius:8px;cursor:pointer;font-size:13px;">🗑 入力・結果・連携データをすべて削除</button></div>
+    </div>
     <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
       <span class="btn-icon">✦</span>
       14項目の充足状況を分析する
@@ -904,6 +924,34 @@ const HENDERSON_ITEMS = [
 // status と判定用語の対応：partial（部分充足）は「潜在的未充足」として扱う。
 // ④結論では unfulfilled→「未充足」、partial→「潜在的未充足」と明記する。
 const STATUS_LABELS = {fulfilled:"充足",partial:"部分充足（潜在的未充足）",unfulfilled:"未充足",unknown:"情報不足"};
+
+
+function setInputMode(mode){
+  var easy=document.getElementById('easySection'), det=document.getElementById('detailSection');
+  var be=document.getElementById('modeEasyBtn'), bd=document.getElementById('modeDetailBtn');
+  if(mode==='easy'){easy.style.display='';det.style.display='none';be.style.background='#0a7a6a';be.style.color='#fff';bd.style.background='#fff';bd.style.color='#0a7a6a';}
+  else{easy.style.display='none';det.style.display='';bd.style.background='#0a7a6a';bd.style.color='#fff';be.style.background='#fff';be.style.color='#0a7a6a';}
+}
+async function sortEasyInput(){
+  var st=document.getElementById('easyStatus');
+  var basic=document.getElementById('easy_basic').value.trim();
+  var free=document.getElementById('easy_free').value.trim();
+  if(!basic && !free){st.textContent='基本情報か患者さんの様子を入力してください。';return;}
+  var key=(localStorage.getItem('gemini_api_key')||'').trim();
+  if(!key){st.textContent='APIキーが未設定です。上の欄にキーを入力してください。';return;}
+  var btn=document.getElementById('easySortBtn'); btn.disabled=true; st.textContent='振り分け中です…';
+  var fields=['age_sex','diagnosis','treatment','hospital_days','pre_adl','pre_nutrition','pre_elimination','pre_sleep','pre_role','pre_other','vitals','resp_circ','post_nutrition','post_elimination','mobility','post_sleep_pain','hygiene','communication','clothing','thermoreg','belief','recreation','learning','other_info'];
+  var prompt='看護学生の入力を、ヘンダーソン14項目アセスメントの入力欄に振り分けてください。入力にない情報は作らないでください。該当しない欄は空文字にしてください。患者を特定できる情報は含めないでください。年齢は年代に丸めてください。\n次のキーを持つJSONだけを返してください: '+fields.join(', ')+'\n\n基本情報: '+basic+'\n患者さんの様子: '+free;
+  try{
+    var data=await callGemini(key,prompt);
+    var n=0;
+    fields.forEach(function(f){var el=document.getElementById(f); if(el && data && typeof data[f]==='string' && data[f].trim()){el.value=data[f].trim(); n++; el.dispatchEvent(new Event('input',{bubbles:true}));}});
+    st.textContent=n+'項目に振り分けました。項目ごと入力で確認・修正してください。';
+    setInputMode('detail');
+  }catch(e){st.textContent='振り分けに失敗しました。'+(e&&e.message?e.message:'');}
+  btn.disabled=false;
+}
+document.addEventListener('DOMContentLoaded',function(){setInputMode('easy');});
 
 function collectInputs() {
   return {
@@ -1599,6 +1647,5 @@ window.addEventListener('DOMContentLoaded', () => {
   evaluate();
 })();
 </script>
-<script data-goatcounter="https://kangobansou.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
