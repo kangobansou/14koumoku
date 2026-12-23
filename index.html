@@ -671,7 +671,8 @@ button{border-radius:999px}
         <label class="form-label">患者さんの様子（自由入力）</label>
         <textarea class="form-textarea" id="easy_free" style="min-height:140px" placeholder="例：独居。食事は6割、食欲低下。夜間トイレ1回。術後疼痛NRS4。家族に心配をかけたくないと話している…"></textarea>
       </div>
-      <button type="button" id="easySortBtn" onclick="sortEasyInput()" style="width:100%;padding:14px;border:none;border-radius:10px;background:#0a7a6a;color:#fff;font-weight:700;cursor:pointer;">✨ AIで14項目に振り分ける</button>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;margin:8px 0;cursor:pointer"><input type="checkbox" class="ai-consent-check" data-target="easySortBtn" style="margin-top:3px;flex-shrink:0"><span>個人を特定できる情報を含んでいないこと、および出力を実際の患者への医療・看護判断に使用しないことを確認しました</span></label>
+<button type="button" id="easySortBtn" onclick="sortEasyInput()" style="width:100%;padding:14px;border:none;border-radius:10px;background:#0a7a6a;color:#fff;font-weight:700;cursor:pointer;" disabled>✨ AIで14項目に振り分ける</button>
       <div id="easyStatus" style="font-size:13px;margin-top:8px;line-height:1.6;"></div>
     </div>
     <div id="chatSection" class="section-card" style="display:none;">
@@ -821,7 +822,8 @@ button{border-radius:999px}
 
     <div style="text-align:right;margin:8px 0;"><button type="button" onclick="deleteAllData14k()" style="padding:8px 14px;background:none;border:1px solid #b53020;color:#b53020;border-radius:8px;cursor:pointer;font-size:13px;">🗑 入力・結果・連携データをすべて削除</button></div>
     </div>
-    <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;margin:8px 0;cursor:pointer"><input type="checkbox" class="ai-consent-check" data-target="analyzeBtn" style="margin-top:3px;flex-shrink:0"><span>個人を特定できる情報を含んでいないこと、および出力を実際の患者への医療・看護判断に使用しないことを確認しました</span></label>
+<button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()" disabled>
       <span class="btn-icon">✦</span>
       14項目の充足状況を分析する
     </button>
@@ -1101,6 +1103,8 @@ function geminiHttpErrorMessage(status) {
 
 // キーはURLクエリではなく x-goog-api-key ヘッダで送る（URLに残らない）
 async function fetchGeminiGenerate(apiKey, body) {
+  if(!window.__aiConsentOk || !window.__aiConsentOk()) throw new Error('同意チェックを確認してから実行してください。');
+  try{ body.contents[0].parts[0].text += window.__AI_SAFETY__; }catch(e){}
   const controller = new AbortController();
   const timer = setTimeout(function(){ controller.abort(); }, GEMINI_TIMEOUT_MS);
   let response;
