@@ -1435,10 +1435,11 @@ function confirmStaleBeforeLink() {
   return confirmIfStale('連携先を開く（連携先には分析時点の結果が渡ります）');
 }
 
-function renderResults(data) {
+function renderResults(data, opts) {
+  opts = opts || {};
   data = normalizeAnalysis(data);
   window._lastAnalysis = data;
-  _analysisInputSnapshot = JSON.stringify(collectInputs());
+  _analysisInputSnapshot = opts.snapshot ? JSON.stringify(opts.snapshot) : JSON.stringify(collectInputs());
   checkAnalysisFreshness();
   // 分析後もそのまま再分析できるよう、分析ボタンを有効に戻す
   document.getElementById('analyzeBtn').disabled = false;
@@ -1512,8 +1513,12 @@ function renderResults(data) {
   }
 
   document.getElementById('itemsGrid').innerHTML = html;
-  saveSharedAssessment();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!opts.skipSave) saveSharedAssessment();
+  // 結果は入力欄の下にあるため、先頭ではなく結果へスクロールする
+  if (!opts.noScroll) {
+    var resEl = document.getElementById('results');
+    if (resEl) resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function toggleCard(idx) {
@@ -1708,6 +1713,22 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('storage',function(e){ if(e.key==='gemini_api_key') evaluate(); });
   evaluate();
 })();
+</script>
+<script>
+/* 分析結果の復元: 入力は自動保存で戻るのに結果だけ消えていたため、
+   保存済み連携データ（shared_nursing_assessment_json）から結果も復元する */
+window.addEventListener('DOMContentLoaded', function(){
+  try {
+    if (window._lastAnalysis) return;
+    var raw = localStorage.getItem('shared_nursing_assessment_json');
+    if (!raw) return;
+    var payload = JSON.parse(raw);
+    if (!payload || !payload.results || !Array.isArray(payload.results.items)) return;
+    // ナース手帖からの受け取り待ちがある場合は、そちらの確認を優先する
+    if (localStorage.getItem('nurse_techo_to_14k')) return;
+    renderResults(payload.results, { noScroll: true, skipSave: true, snapshot: payload.inputs || null });
+  } catch(e) {}
+});
 </script>
 <script>
 /* ai-consent-gate: 同意チェックでAIボタンを有効化（画面ごとに再同意、保存しない） */
