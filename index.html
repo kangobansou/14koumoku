@@ -1097,7 +1097,8 @@ function geminiHttpErrorMessage(status) {
   if (status === 401 || status === 403) return 'APIキーが無効か、このキーでは利用できない状態です。Google AI Studioでキーの状態を確認してください。';
   if (status === 404) return '使用するAIモデルが見つかりませんでした。時間をおいてもう一度お試しください。続く場合は管理者に連絡してください。';
   if (status === 429) return 'AIの利用制限（回数・上限）に達しました。しばらく待ってから、もう一度お試しください。';
-  if (status >= 500) return 'AIサーバー側で一時的な問題が起きています。時間をおいて、もう一度お試しください。';
+  if (status === 503) return 'AIサーバーが混み合っています（コード 503）。少し時間をおいて、もう一度お試しください。入力は残っているので、そのまま再実行できます。';
+  if (status >= 500) return 'AIサーバー側で一時的な問題が起きています（コード ' + status + '）。時間をおいて、もう一度お試しください。入力は残っているので、そのまま再実行できます。';
   return 'AIサーバーでエラーが発生しました（コード ' + status + '）。時間をおいて、もう一度お試しください。';
 }
 
@@ -1105,23 +1106,32 @@ function geminiHttpErrorMessage(status) {
 async function fetchGeminiGenerate(apiKey, body) {
   if(!window.__aiConsentOk || !window.__aiConsentOk()) throw new Error('同意チェックを確認してから実行してください。');
   try{ body.contents[0].parts[0].text += window.__AI_SAFETY__; }catch(e){}
-  const controller = new AbortController();
-  const timer = setTimeout(function(){ controller.abort(); }, GEMINI_TIMEOUT_MS);
   let response;
-  try {
-    response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(body),
-      signal: controller.signal
-    });
-  } catch (e) {
-    if (controller.signal.aborted || (e && e.name === 'AbortError')) {
-      throw new Error('AIからの応答が60秒以内に返らなかったため中断しました。通信環境を確認し、もう一度お試しください。入力が長い場合は短くすると改善することがあります。');
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(function(){ controller.abort(); }, GEMINI_TIMEOUT_MS);
+    try {
+      response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+    } catch (e) {
+      if (controller.signal.aborted || (e && e.name === 'AbortError')) {
+        throw new Error('AIからの応答が60秒以内に返らなかったため中断しました。通信環境を確認し、もう一度お試しください。入力が長い場合は短くすると改善することがあります。');
+      }
+      throw new Error('AIサーバーに接続できませんでした。通信環境を確認して、もう一度お試しください。');
+    } finally {
+      clearTimeout(timer);
     }
-    throw new Error('AIサーバーに接続できませんでした。通信環境を確認して、もう一度お試しください。');
-  } finally {
-    clearTimeout(timer);
+    // 500/503はサーバー側の一時的な混雑・障害なので、少し待って自動で再試行する
+    if ((response.status === 500 || response.status === 503) && attempt < 2) {
+      try { await response.text(); } catch (e) {}
+      await new Promise(function(r){ setTimeout(r, 3000 * (attempt + 1)); });
+      continue;
+    }
+    break;
   }
   if (!response.ok) {
     // サーバー側の英語メッセージはそのまま出さず、日本語に置き換える
