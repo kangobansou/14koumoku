@@ -626,14 +626,26 @@ button{border-radius:999px}
 </style>
 <style>@media print{.api-prominent,.api-at-bottom,.api-key-banner{display:none!important}}
 </style>
+<style>
+/* test 14koumoku redesign */
+body{background:#F5FAF9!important;color:#1F2937}
+.app-header{background:transparent!important;color:#1F2937!important;text-align:left!important;padding:24px 18px 8px!important}
+.app-header h1{font-size:26px!important;color:#0F766E}
+.app-header p{font-size:15px!important;color:#475569!important}
+.test-steps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 18px 0;font-size:14px;font-weight:700;color:#0F766E}
+.test-steps span{background:#fff;border:1px solid rgba(15,118,110,.18);border-radius:999px;padding:8px 12px}
+button{min-height:48px}
+input,textarea,select{font-size:16px!important;border-radius:12px!important}
+</style>
 </head>
 <body>
 <header class="series-header"><a class="series-brand" href="https://kangobansou.github.io/">🩺 看護サポート</a><nav class="series-nav"><a class="series-nav-link active" href="https://kangobansou.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://kangobansou.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link" href="https://kangobansou.github.io/kanrenzu/">関連図</a><a class="series-nav-link" href="https://kangobansou.github.io/matome/">まとめ</a><a class="series-nav-link" href="https://kangobansou.github.io/Shinzo/Shinzo.html">心電図</a><a class="series-nav-link" href="https://kangobansou.github.io/">🏠 ホーム</a><button type="button" class="help-open-btn" onclick="openHelp()">？ 使い方</button></nav></header>
+<div class="test-steps"><span>1 入力</span><span>2 実行</span><span>3 結果確認</span><span>4 保存</span></div>
 
 
 <header class="app-header">
   <h1>ヘンダーソン 14項目 アセスメント支援ツール</h1>
-  <p>患者情報を入力するだけで、基本的欲求の充足状況をAIが分析します</p>
+  <p>患者さんの情報を14項目に整理し、考える順番を確認します</p>
 </header>
 
 <!-- AI Settings Bar -->
@@ -908,12 +920,12 @@ button{border-radius:999px}
 </div>
 
 <script>
-// ── 使い方モーダル（初回のみ自動表示）──
+// ── 使い方モーダル（手動表示）──
 const HELP_SEEN_KEY='14koumoku_help_seen_v1';
 function openHelp(){var m=document.getElementById('helpModal');if(m){m.classList.add('open');var b=document.getElementById('helpCloseBtn');if(b)b.focus();}}
 function closeHelp(){var m=document.getElementById('helpModal');if(m)m.classList.remove('open');try{localStorage.setItem(HELP_SEEN_KEY,'1');}catch(e){}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeHelp();});
-document.addEventListener('DOMContentLoaded',function(){var seen=false;try{seen=localStorage.getItem(HELP_SEEN_KEY)==='1';}catch(e){}if(!seen)openHelp();});
+
 </script>
 
 <script>
