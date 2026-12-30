@@ -1013,7 +1013,7 @@ async function sortEasyInput(){
   }catch(e){st.textContent='振り分けに失敗しました。'+(e&&e.message?e.message:'');}
   btn.disabled=false;
 }
-document.addEventListener('DOMContentLoaded',function(){setInputMode('detail');});
+document.addEventListener('DOMContentLoaded',function(){setInputMode('easy');});
 
 function collectInputs() {
   return {
